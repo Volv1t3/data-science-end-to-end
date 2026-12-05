@@ -14,7 +14,7 @@ diciembre, y solo las semanas cuyos fraudes ya se confirmaron todos.
 Despues de resolver, corre python comprobar.py hasta que los cinco pasos
 digan OK.
 """
-
+import numpy as np
 import pandas as pd
 
 HOY = "2026-12-14"
@@ -37,23 +37,55 @@ def semanas_maduras(predicciones, contracargos, hoy):
 def errores_por_semana(pagos):
     """Por semana: "fraudes", "no_detectados" (fraudes con revisar == 0) y
     "falsas_alarmas" (pagos legitimos con revisar == 1)."""
-    # TODO 1: agrega dos columnas booleanas a una copia de pagos
+    # [DONE] 1: agrega dos columnas booleanas a una copia de pagos
     # (no_detectado y falsa_alarma) y suma por semana las tres cosas.
-    return pd.DataFrame(columns=["fraudes", "no_detectados", "falsas_alarmas"])
+    #! Agg columnas
+
+    pagos_inner = pagos.copy()
+    pagos_inner["no_detectados"] = (
+            (pagos_inner["es_fraude"] == 1)
+            & (pagos_inner["revisar"] == 0)
+    )
+
+    pagos_inner["falsas_alarmas"] = (
+            (pagos_inner["es_fraude"] == 0)
+            & (pagos_inner["revisar"] == 1)
+    )
+
+    pagos_result =  pagos_inner.groupby(by=['semana']).agg({'es_fraude':'sum', 'no_detectados':'sum', 'falsas_alarmas':'sum'})
+    pagos_result.rename(columns={"es_fraude":"fraudes"}, inplace=True)
+    return pagos_result
+
+
 
 
 def costo_por_semana(errores):
     """Agrega a una copia las columnas "costo_fraude", "costo_revisiones" y
     "costo_total", en dolares."""
     # TODO 2: cada columna es la cantidad por su costo; el total, la suma.
-    return errores
+    errores_inner = errores.copy()
 
+    errores_inner = errores.copy()
+
+    errores_inner["costo_fraude"] = (
+            errores_inner["no_detectados"] * COSTO_FRAUDE_NO_DETECTADO
+    )
+
+    errores_inner["costo_revisiones"] = (
+            errores_inner["falsas_alarmas"] * COSTO_FALSA_ALARMA
+    )
+
+    errores_inner["costo_total"] = (
+            errores_inner["costo_fraude"]
+            + errores_inner["costo_revisiones"]
+    )
+    return errores_inner
 
 def costo_normal(costos):
     """El costo total promedio de las semanas antes del cambio (las dos
     primeras semanas de la tabla)."""
     # TODO 3: el promedio de costo_total de las dos primeras filas.
-    return 0.0
+    return np.average(costos.iloc[0:2].costo_total.values)
 
 
 def frase_ejecutiva(costos):
@@ -62,7 +94,21 @@ def frase_ejecutiva(costos):
     # y las revisiones costaron <costo> dolares, <veces> veces una semana
     # normal." con la ultima fila de costos, el costo redondeado sin
     # decimales y las veces con un decimal.
-    return ""
+    ultima = costos.iloc[-1]
+
+    semana = ultima.name
+    costo = round(ultima["costo_total"])
+    veces = round(
+        ultima["costo_total"] / costo_normal(costos),
+        1
+    )
+
+    return (
+        f"La semana del {semana}, "
+        f"el fraude que no detectamos y las revisiones "
+        f"costaron {costo} dolares, "
+        f"{veces} veces una semana normal."
+    )
 
 
 def costo_de_un_mes_asi(costos):
@@ -71,7 +117,12 @@ def costo_de_un_mes_asi(costos):
     nada."""
     # Cuatro veces la diferencia entre el costo total de la ultima semana y
     # el costo normal, redondeado sin decimales.
-    return 0
+    return round(
+        4 * (
+                costos.iloc[-1]["costo_total"]
+                - costo_normal(costos)
+        )
+    )
 
 
 if __name__ == "__main__":
