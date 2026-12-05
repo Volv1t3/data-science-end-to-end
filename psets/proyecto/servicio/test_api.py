@@ -4,6 +4,15 @@ import json
 
 from fastapi.testclient import TestClient
 import numpy as np
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def monitor_temporal(monkeypatch):
+    from monitoreo.deriva import MonitorDeriva
+    monitor = MonitorDeriva({"ventana": 3, "umbral": 0.1, "features": {}})
+    monkeypatch.setattr(api, "cargar_monitor_deriva", lambda: monitor)
+
 
 from modelado.pipeline_proyecto import NUMERICAS
 from servicio import api
@@ -100,3 +109,17 @@ def test_metricas_separan_validacion_y_error_del_servidor(tmp_path, monkeypatch)
         assert 0 <= resumen["latencia_p50_ms"] <= resumen["latencia_p95_ms"]
     finally:
         app.dependency_overrides.clear()
+
+
+def test_deriva_alerta_con_ventana_alejada(monkeypatch):
+    from monitoreo.deriva import MonitorDeriva
+    monitor = MonitorDeriva({'ventana': 3, 'umbral': 0.1, 'features': {
+        NUMERICAS[0]: {'cortes': [5], 'proporciones': [0.9, 0.1]}}})
+    monkeypatch.setattr(api, 'cargar_monitor_deriva', lambda: monitor)
+    with TestClient(app) as cliente:
+        assert cliente.get('/deriva').json()['alerta'] is False
+        for _ in range(3):
+            monitor.registrar({NUMERICAS[0]: 100})
+        estado = cliente.get('/deriva').json()
+    assert estado['alerta'] is True
+    assert estado['psi'][NUMERICAS[0]] > 0.1

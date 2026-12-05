@@ -77,3 +77,35 @@ la agrupación. Conserva todos los reintentos en el JSONL, pero cuenta solo
 la última predicción de cada SSD-fecha-versión en las métricas del modelo.
 La muestra histórica sirve para probar la unión; no representa
 una medición de producción de 2026.
+
+## Deriva
+
+`python -m monitoreo.simular_deriva` usa la partición de prueba congelada,
+la versión exportada y semilla 42. Guarda `servicio/referencia_deriva.json`
+para incluirla en la imagen y `data/processed/simulacion_deriva.csv`.
+Se supone un lote diario de 300 SSD; ajustar este tamaño al inventario real
+exige repetir la calibración. Se usan 100 submuestras normales sin reemplazo.
+
+| Escenario | PSI R_1_MEAN_7D | PSI R_9_MEAN_7D | PR-AUC |
+|---|---:|---:|---:|
+| Prueba sin alteración | 0 | 0 | 0.013095 |
+| Carga de trabajo: incremento de tres desviaciones estándar | 0 | 5.542716 | 0.006955 |
+| Firmware: reasignación de fallas conservando prevalencia | 0 | 0 | 0.004878 |
+
+El p99 del máximo PSI entre ambas features en ventanas normales fue 0.063087.
+Se elige 1,5 veces ese valor: **0.094631**. Es una calibración exploratoria
+sobre la prueba histórica, no una estimación independiente de falsas alarmas.
+Los escenarios alterados se evalúan sobre toda la prueba. La reasignación de
+etiquetas representa una hipótesis de pérdida de asociación tras un cambio
+de firmware, no evidencia de un cambio de firmware real.
+
+`GET /deriva` devuelve el PSI por feature, el tamaño actual de ventana,
+el umbral y `alerta`. Solo activa la alerta con 300 observaciones completas.
+El monitor usa las últimas peticiones exitosas por proceso y se reinicia con
+el servicio. Las ventanas se cuentan por petición, incluidos reintentos.
+
+El PSI nulo de R_1 muestra una limitación de los cortes por cuantiles en una
+feature concentrada: desplazamientos pueden quedar en la misma casilla.
+La alerta tampoco detecta deriva conceptual con entradas iguales, ni cambios
+en features que no se vigilan. Se mantiene por ello el reporte de PR-AUC
+con etiquetas maduras de Semana 13. No se reentrena automáticamente por PSI.

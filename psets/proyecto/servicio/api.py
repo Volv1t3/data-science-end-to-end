@@ -29,6 +29,15 @@ RUTA_REGISTRO = Path(
     )
 )
 _LOCK_REGISTRO = Lock()
+from monitoreo.deriva import MonitorDeriva
+
+
+@lru_cache(maxsize=1)
+def cargar_monitor_deriva():
+    ruta = Path(__file__).with_name("referencia_deriva.json")
+    return MonitorDeriva(json.loads(ruta.read_text(encoding="utf-8")))
+
+
 app = FastAPI(title="Antes de que falle: SSD MC1")
 
 
@@ -111,6 +120,11 @@ def ver_metricas() -> dict:
     return metricas.resumen()
 
 
+@app.get("/deriva")
+def estado_deriva():
+    return cargar_monitor_deriva().estado()
+
+
 @app.post("/predecir")
 def predecir(observacion: ObservacionSSD, paquete: dict = Depends(cargar_modelo)) -> dict:
     try:
@@ -138,4 +152,5 @@ def predecir(observacion: ObservacionSSD, paquete: dict = Depends(cargar_modelo)
     RUTA_REGISTRO.parent.mkdir(parents=True, exist_ok=True)
     with _LOCK_REGISTRO, RUTA_REGISTRO.open("a", encoding="utf-8") as archivo:
         archivo.write(json.dumps(registro, ensure_ascii=False, allow_nan=False) + "\n")
+    cargar_monitor_deriva().registrar(observacion.caracteristicas)
     return resultado
