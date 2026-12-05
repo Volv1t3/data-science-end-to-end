@@ -6,30 +6,6 @@
 
 **Referencia de esta sesión:** *Designing Machine Learning Systems*, Cap. 11: The Human Side of Machine Learning.
 
-## Requisitos antes de esta sesión
-
-Nada nuevo que instalar. Hoy se escribe más de lo que se programa: los dos scripts preparan los números y los gráficos, y el trabajo es decidir qué se dice a quién.
-
-## Antes de empezar
-
-A partir de la lectura previa:
-
-**Según el artículo, ¿qué hay que saber de la audiencia antes de preparar la presentación? ¿Qué recomienda hacer con la jerga técnica?**
-
-_(tu respuesta)_
-
-**¿Qué lugar le da el artículo a las limitaciones y a la incertidumbre de los resultados?**
-
-_(tu respuesta)_
-
-## Pregunta de apertura
-
-¿Qué cambia entre explicarle tu proyecto a otro científico de datos y a quien paga la factura? Escribe la primera oración que le dirías a cada uno.
-
-_(la primera oración para un científico de datos)_
-
-_(la primera oración para quien paga)_
-
 ## Ejercicio 1: noviembre, para dos audiencias
 
 Carpeta: [`starter/ejercicio1/`](./starter/ejercicio1/). [`tarifas_noviembre.csv`](./starter/ejercicio1/tarifas_noviembre.csv) tiene los 1156 viajes de noviembre del monitoreo de la Semana 13: la tarifa estimada por la versión 1, la cobrada y si el viaje tenía tarifa fija. [`graficos_tarifa.py`](./starter/ejercicio1/graficos_tarifa.py) calcula el resumen por semana y dibuja dos gráficos con los mismos datos, `grafico_tecnico.png` y `grafico_ejecutivo.png`. Los 3 `TODO`: el resumen, el gráfico técnico y el gráfico ejecutivo.
@@ -40,39 +16,41 @@ python graficos_tarifa.py
 
 **Respuesta 1 (TODO 1):** el MAE pasó de 1.18 a 4.29. Antes de calcularlo: ¿qué número de la tabla le dirías a la gerente de operaciones, que nunca oyó hablar del MAE?
 
-_(tu respuesta)_
+Le diría: «En la semana del 16 de noviembre, 145 de los 308 viajes (47,1 %) terminaron con un cobro más de 20 % superior a la estimación, frente al 2,7 % de la primera semana». Este porcentaje describe una diferencia que entiende la gerente sin conocer el MAE. Además, el cobro superó la estimación en 4,23 USD por viaje en promedio esa semana; esa diferencia no equivale por sí sola a una pérdida de la empresa.
 
 **Respuesta 2 (TODO 2 y 3):** los dos gráficos usan los mismos viajes. Haz una lista de todo lo que cambia entre uno y otro: la métrica, el título, la cantidad de series, los colores.
 
-_(tu respuesta)_
+- **Métrica:** el técnico muestra el error absoluto medio en USD; el ejecutivo muestra el porcentaje de viajes cuyo cobro supera en más de 20 % la estimación.
+- **Título:** el técnico identifica la métrica y la segmentación («Error Absoluto Medio (MAE) por Semana y Tipo de Tarifa»); el ejecutivo comunica la conclusión («Las últimas semanas muestran más pasajeros pagando significativamente sobre la tarifa estimada»).
+- **Series:** el técnico presenta dos series de barras, taxímetro y tarifa fija, más una línea de referencia de prueba de 1,17 USD; el ejecutivo presenta una sola serie agregada y no incluye esa referencia.
+- **Colores:** en el técnico, azul y naranja distinguen tipos de tarifa, y rojo señala la referencia; en el ejecutivo, azul identifica las primeras dos semanas y naranja destaca las dos últimas.
+- **Etiquetas y leyenda:** el técnico muestra importes con dos decimales y una leyenda; el ejecutivo usa porcentajes con un decimal y no necesita leyenda.
+- **Lo que se conserva:** los mismos viajes, las cuatro semanas, el eje temporal y las barras como forma de comparación.
 
 **Respuesta 3:** escribe las dos diapositivas. Cada una tiene un título que es una oración completa, el gráfico y como máximo cuatro líneas.
 
 **Diapositiva técnica** (para el equipo de datos):
 
-_(título)_
+**El error aumenta desde el 16 de noviembre en los viajes con taxímetro.**
 
-_(hasta cuatro líneas: qué se midió, cómo, qué se concluye, qué limitación tiene)_
+![Error semanal por tipo de tarifa](starter/ejercicio1/grafico_tecnico.png)
+
+Se calculó el MAE semanal de 1156 viajes comparando la estimación de la versión 1 con el cobro final, por tipo de tarifa.<br>
+En taxímetro pasó de 1,30 USD a 4,75 USD en la semana del 16/11; en tarifa fija se mantuvo entre 0,22 y 0,44 USD.<br>
+El deterioro se concentra en taxímetro y justifica revisar ese segmento antes de actualizar el modelo.<br>
+Son cuatro semanas observadas: no identifican la causa y la referencia de prueba de 1,17 USD es global, no específica de cada segmento.
 
 **Diapositiva ejecutiva** (para la gerente de operaciones):
 
-_(título)_
+**Casi la mitad de los viajes terminó con un cobro más de 20 % superior a la estimación en las últimas dos semanas.**
 
-_(hasta cuatro líneas: qué pasó, qué cuesta, qué recomiendan, qué necesitan de ella)_
+![Viajes con cobros superiores a la estimación](starter/ejercicio1/grafico_ejecutivo.png)
 
-## Durante el ConcepTest
+La proporción de viajes con esa diferencia pasó del 2,7 % al 47,1 % y 46,4 % en las dos últimas semanas.<br>
+El cobro superó la estimación en unos 4,2 USD por viaje en promedio esas semanas; aún no se midieron pérdidas, reclamos ni abandonos.<br>
+Recomendamos revisar las estimaciones de viajes con taxímetro y mostrar una advertencia de variación mientras se investiga.<br>
+Solicitamos autorización para esa medida temporal y tiempo del equipo para validar una corrección antes de desplegarla.
 
-**Tu voto, antes de discutir en pareja** (A, B, C o D):
-
-_(tu voto)_
-
-**Tu razonamiento:**
-
-_(tu respuesta)_
-
-**Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
-
-_(tu respuesta)_
 
 ## Ejercicio 2: el fraude, en dólares
 
@@ -80,15 +58,15 @@ Solo o en pareja. Carpeta: [`starter/ejercicio2/`](./starter/ejercicio2/). El re
 
 **Respuesta 1:** ¿qué oración te dio el paso 4? ¿Qué le falta para que la gerente pueda decidir algo?
 
-_(tu respuesta)_
+El paso 4 indicó: «La semana del 2026-11-16, el fraude que no detectamos y las revisiones costaron 2359 dólares, 2,7 veces una semana normal». Para decidir, faltan una acción propuesta, su responsable, el esfuerzo o presupuesto requerido y los riesgos de actuar o esperar. También debe aclararse que son costos estimados con supuestos, no pérdidas contables verificadas.
 
 **Respuesta 2:** escribe el mensaje ejecutivo completo, en cinco oraciones como máximo: qué pasó, cuánto cuesta, qué recomiendan, qué necesitan y qué riesgo queda.
 
-_(tu mensaje)_
+En la semana del 16 de noviembre quedaron sin detectar 55 de 76 fraudes, frente a 17 y 19 en las dos semanas anteriores. Con los supuestos de 40 USD por fraude no detectado y 3 USD por revisión de un pago legítimo, el costo estimado subió a 2359 USD frente a 867 USD por semana normal; cuatro semanas así sumarían 5968 USD adicionales. Recomendamos investigar la caída y evaluar una regla temporal de revisión con los datos ya confirmados. Solicitamos autorización y capacidad del equipo para validar y probar esa medida antes de desplegarla. Mientras se valida, siguen existiendo fraudes no detectados y aumentar la revisión puede generar más falsas alarmas.
 
 **Respuesta 3:** el costo de 40 dólares por fraude no detectado es una suposición de la Semana 11. ¿Dónde lo dirías, en el mensaje ejecutivo o en el técnico? ¿Qué pasa con tu recomendación si el costo real fuera la mitad?
 
-_(tu respuesta)_
+Lo indicaría en ambas versiones: en el mensaje ejecutivo como supuesto que condiciona la cifra y en el técnico con la fórmula y el análisis de sensibilidad. Si cada fraude no detectado costara 20 USD, la semana del 16 costaría 55 × 20 + 53 × 3 = 1259 USD; una semana normal costaría 18 × 20 + 49 × 3 = 507 USD. El exceso sería 752 USD por semana, o 3008 USD en cuatro semanas, aproximadamente 2,48 veces el costo normal. Seguiría recomendando investigar, pero el presupuesto y la conveniencia de aumentar revisiones tendrían que reevaluarse porque el beneficio económico potencial sería menor.
 
 ## Ejercicio 3: los resultados de tu proyecto, dos veces
 
@@ -106,16 +84,8 @@ Puedes armar las dos diapositivas en lo que prefieras (Google Slides, PowerPoint
 
 **¿Qué número de tu proyecto usaste en la versión ejecutiva que no aparece en la técnica? ¿De dónde salió?**
 
-_(tu respuesta)_
+En la versión ejecutiva usé 489 observaciones enviadas a revisión y 4 de 40 observaciones de falla detectadas (36 sin alertar), cifras que no aparecen en la técnica. Se obtienen de las predicciones de la versión 1 sobre las 9782 observaciones de prueba, con umbral 0,50; coinciden con la precisión y el recall guardados en `corridas_proyecto.csv`. Son observaciones SSD-día, no cantidades de dispositivos únicos. Los entregables están en [`resultados_tecnico.pdf`](../../psets/proyecto/docs/resultados_tecnico.pdf) y [`resultados_ejecutivo.pdf`](../../psets/proyecto/docs/resultados_ejecutivo.pdf).
 
 **¿Qué limitación dejaste en las dos versiones, y cómo la dijiste en cada una?**
 
-_(tu respuesta)_
-
-## Antes de la próxima sesión
-
-**Lectura:** ["AI Model Lifecycle Management: From Development to Decommissioning"](https://blog.cognitiveview.com/ai-model-lifecycle-management-from-development-to-decommissioning/), CognitiveView.
-
-Hoy escribiste "qué no hace el modelo" en una diapositiva. Ahora imagina que sí lo hace mal: ¿bajo qué condición apagarías el modelo de tu proyecto, y quién tendría que enterarse?
-
-_(tu respuesta)_
+En ambas indiqué que la verdad tarda 30 días más la demora de ingesta y que falta evidencia suficiente en operación. En la técnica precisé que el registro de prueba del servicio solo contiene un caso y no permite calcular PR-AUC de producción; en la ejecutiva expliqué que todavía no se ha demostrado su desempeño en operación y que no detecta todas las fallas ni reemplaza las alarmas actuales.
