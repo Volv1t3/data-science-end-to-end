@@ -6,28 +6,6 @@
 
 **Referencia de esta sesión:** *Designing Machine Learning Systems*, Cap. 11: The Human Side of Machine Learning.
 
-## Requisitos antes de esta sesión
-
-Nada nuevo que instalar. Los dos ejercicios usan los datos de noviembre de la Semana 13: los viajes con la tarifa estimada y la cobrada, y los pagos con sus contracargos.
-
-## Antes de empezar
-
-A partir de la lectura previa:
-
-**¿En qué fases divide el artículo la vida de un modelo? ¿Qué dice sobre cuándo hay que retirarlo y qué hay que hacer al retirarlo?**
-
-_(tu respuesta)_
-
-**El artículo dice que un modelo se retira cuando queda obsoleto o deja de cumplir una norma. ¿Alcanza eso para decidir, un lunes cualquiera, si el modelo de tu proyecto se apaga?**
-
-_(tu respuesta)_
-
-## Pregunta de apertura
-
-La sesión pasada te pregunté bajo qué condición apagarías el modelo de tu proyecto, y quién tendría que enterarse. Escribe tu respuesta de entonces, o la de hoy si cambió.
-
-_(tu respuesta)_
-
 ## Ejercicio 1: el criterio de la tarifa, en código
 
 Carpeta: [`starter/ejercicio1/`](./starter/ejercicio1/). [`tarifas_noviembre.csv`](./starter/ejercicio1/tarifas_noviembre.csv) son los mismos 1156 viajes de la sesión pasada. [`criterio_retirada.py`](./starter/ejercicio1/criterio_retirada.py) aplica, semana por semana, un criterio escrito en las constantes del principio: cuándo se reentrena el modelo, cuándo se apaga y qué zonas hay que revisar. Los 4 `TODO`: el ajuste, el retiro, las zonas y la decisión.
@@ -38,29 +16,16 @@ python criterio_retirada.py
 
 **Respuesta 1 (TODO 1 y 2):** el 47% de los pasajeros pagó más de 20% sobre lo estimado en la semana del 16 de noviembre. ¿Apagarías el modelo esa misma semana, o esperarías a la siguiente? ¿Qué pierdes en cada caso?
 
-_(tu respuesta)_
+Según el criterio implementado, la semana del 16 se decide ajustar: el MAE de 4,292 USD supera 1,5 × 1,17 = 1,755 USD, pero todavía no se han completado dos semanas consecutivas con al menos 25 % de pasajeros pagando más de 20 % sobre lo estimado. Mantendría esa regla con una advertencia visible y seguimiento durante la corrección; no interpretaría la espera como ausencia de daño. Retirarlo inmediatamente evitaría seguir mostrando estimaciones poco confiables, pero dejaría a los pasajeros sin esa orientación mientras se prepara una alternativa. Esperar permite comprobar la persistencia del deterioro y validar una corrección, pero expone a más pasajeros a diferencias importantes: la semana siguiente todavía afecta al 46,4 %. Si no se puede mitigar ese perjuicio durante la espera, justificaría una suspensión anticipada, documentando la excepción al criterio.
 
 **Respuesta 2 (TODO 3):** antes del aumento del 16 de noviembre, el modelo parecía funcionar: solo 4.4% de los pasajeros pagaba más de 20% sobre lo estimado. ¿Crees que eso vale igual para todas las zonas de origen? ¿Cuál esperas que esté peor, y por qué?
 
-_(tu respuesta)_
+El 4,4 % global no describe por igual a todas las zonas. El resultado señala Harlem: con 39 viajes, el 10,3 % terminó con un cobro más de 20 % superior a la estimación, aproximadamente 4 de 39 viajes. Cumple el mínimo de 30 casos y supera el doble de la tasa global (aproximadamente 8,8 %), por lo que corresponde revisarlo incluso antes del deterioro general. Es una señal de perjuicio concentrado que el promedio oculta; estos datos no permiten atribuirlo por sí solos a la zona ni afirmar su causa. Revisaría distancias, tipo de tarifa y errores de ese segmento antes de decidir el ajuste.
 
 **Respuesta 3 (TODO 4):** la tabla final dice `ajustar` en la semana del 16 y `retirar` en la del 23. ¿Qué tiene que pasar el día que el script dice `retirar`? ¿Qué ve el pasajero en la app a partir de ese momento?
 
-_(tu respuesta)_
+Al cerrar la semana del 23, se cumplen dos semanas seguidas por encima del 25 % de daño: 47,1 % y 46,4 %. Por eso `retirar` tiene prioridad aunque `ajustar` también sea verdadero. El script solo calcula la decisión: el responsable del servicio y operaciones deben ejecutarla, desactivar la publicación de estimaciones de esa versión, registrar el motivo y avisar a soporte y al equipo de datos. Mientras se valida una alternativa, el pasajero debería ver que la estimación no está disponible y cómo se determinará el precio final; si existe una tarifa fija verificada, se puede mostrar como tal. No debería seguir apareciendo la predicción retirada ni reemplazarse por un importe inventado. Una versión corregida debe validarse antes de volver a mostrar estimaciones.
 
-## Durante el ConcepTest
-
-**Tu voto, antes de discutir en pareja** (A, B, C o D):
-
-_(tu voto)_
-
-**Tu razonamiento:**
-
-_(tu respuesta)_
-
-**Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
-
-_(tu respuesta)_
 
 ## Ejercicio 2: el criterio del fraude
 
@@ -68,19 +33,19 @@ Solo o en pareja. Carpeta: [`starter/ejercicio2/`](./starter/ejercicio2/). Los p
 
 **Respuesta 1:** ¿qué decisión te dio la semana del 23 de noviembre? ¿Por qué el script no la juzga todavía, si su recall ya está calculado?
 
-_(tu respuesta)_
+La decisión fue `esperar`. Al 14 de diciembre todavía no han transcurrido 21 días desde el domingo 29 de noviembre: esa semana termina de madurar el 20 de diciembre. El recall 0,394 y el costo de 1717 USD son provisionales porque faltan contracargos por confirmar. Aunque `ajustar` sea verdadero, `con_espera` reemplaza la decisión hasta contar con la verdad completa; esperar no significa declarar que el modelo funciona bien.
 
 **Respuesta 2:** ¿qué origen de tarjeta te salió para revisar? Ponlo en la unidad de quien paga: de cada 100 compras legítimas de ese grupo, ¿a cuántas el sistema las manda a revisión? ¿Y en el total?
 
-_(tu respuesta)_
+El grupo señalado es el de tarjetas extranjeras: aproximadamente 9,8 de cada 100 compras legítimas se envían a revisión, frente a 3,5 de cada 100 en el total. La tasa es unas 2,8 veces la global y se calculó sobre 244 pagos legítimos, por encima del mínimo de 200. Es una carga de revisión desproporcionada que merece investigar incluso cuando el resultado agregado parece aceptable.
 
 **Respuesta 3:** ese grupo aparece en las semanas en que el modelo funcionaba bien: el recall era 0.77 y 0.74. ¿Ajustar, retirar o seguir igual? ¿Quién tendría que decidirlo, y qué necesita saber?
 
-_(tu respuesta)_
+Corresponde revisar y preparar un ajuste, en lugar de seguir igual por el buen recall global. El resultado por grupo no activa por sí solo la regla de retirada basada en dos semanas de costo elevado, pero sí revela una carga mayor sobre clientes con tarjetas extranjeras. La decisión debe tomarla el responsable de fraude con operaciones y atención al cliente, considerando las demoras o rechazos que produce la revisión, los fraudes detectados por grupo, el tamaño de muestra y el costo real de cada error. Un ajuste debe probar que reduce el perjuicio sin dejar sin protección a ese grupo; mientras se evalúa, debe existir revisión humana y posibilidad de reclamar.
 
 **Si terminas antes:** cambia `HOY` a `"2026-12-21"` y corre de nuevo. ¿Qué cambia en la semana del 23, y por qué una semana de espera cambió la decisión?
 
-_(tu respuesta)_
+Al evaluar con `HOY = "2026-12-21"`, la semana del 23 pasa a `retirar`: los fraudes confirmados suben de 66 a 82, el recall queda en 0,402 y el costo alcanza 2056 USD. Ya está madura y, junto con los 2359 USD de la semana del 16, completa dos semanas consecutivas por encima de 2 × 867 = 1734 USD. La espera permitió completar las confirmaciones y aplicar la regla con datos maduros; el paso del tiempo por sí solo no corrigió el modelo.
 
 ## Ejercicio 3: el criterio de retirada de tu proyecto
 
@@ -97,12 +62,8 @@ Usa tu proyecto en [`psets/proyecto/`](../../psets/README.md). Esta vez no hay p
 
 **¿Qué condición de tu criterio se hubiera cumplido ya, con los datos de tu monitoreo de las Semanas 13 y 14?**
 
-_(tu respuesta)_
+En la simulación de deriva de datos de Semana 14, el PSI de R_9_MEAN_7D fue 5,542716, superior al umbral 0,094631: activaría la condición de revisar una ventana completa. La prueba histórica sin alteración tuvo PR-AUC 0,013095, inferior a 0,0293, por lo que también justifica revisar el piloto. No puedo afirmar que ya corresponda retirar por dos semanas consecutivas: el monitoreo de Semana 13 solo contiene un caso de prueba y no permite calcular PR-AUC de producción ni verificar persistencia semanal. La simulación conceptual mostró además PR-AUC 0,004878 con PSI cero. El criterio completo está en [`criterio_retirada.md`](../../psets/proyecto/docs/criterio_retirada.md).
 
 **¿En qué grupo de tus datos el error del modelo perjudica más, y por qué ese y no otro?**
 
-_(tu respuesta)_
-
-## Antes de la próxima sesión
-
-**Sin lectura nueva.** La próxima sesión es el Laboratorio Integrador II: el recorrido de las Semanas 8 a 15 (warehouse en DuckDB, entrenamiento, registro, predicción por lotes, monitoreo y criterio de retirada) en un solo proyecto, sobre reservas de hotel. Llega con MLflow respondiendo en tu Codespace (`bash .devcontainer/mlflow-server.sh` desde la raíz si no responde). El PSet 4 vence ese día.
+Propongo revisar por separado los SSD-día con cobertura SMART reducida (R_9_COUNT_30D < 20), porque menos historial puede limitar la detección y trasladar el riesgo a los servicios que dependen de esas unidades. Es una hipótesis para investigar, no una conclusión demostrada de que ese grupo sufra más. No disponemos de criticidad del servicio, redundancia ni identidad de sus usuarios para establecer quién resulta más perjudicado. El documento exige mínimos de casos y positivos, compara la tasa de alertas y PR-AUC por cobertura y mantiene revisión humana cuando la evidencia es insuficiente.

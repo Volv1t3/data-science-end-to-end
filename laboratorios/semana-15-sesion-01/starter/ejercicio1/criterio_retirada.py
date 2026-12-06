@@ -47,19 +47,25 @@ def resumen_semanal(viajes):
 def con_ajuste(resumen):
     """Agrega a una copia la columna booleana "ajustar"."""
     resumen = resumen.copy()
-    # TODO 1: ajustar es True en las semanas cuyo MAE supera UMBRAL_AJUSTE.
-    resumen["ajustar"] = False
+    # [DONE] 1: ajustar es True en las semanas cuyo MAE supera UMBRAL_AJUSTE.
+    resumen["ajustar"] = np.where(resumen['mae'] > UMBRAL_AJUSTE, True, False)
     return resumen
 
 
 def con_retiro(resumen):
     """Agrega a una copia la columna booleana "retirar"."""
     resumen = resumen.copy()
-    # TODO 2: retirar es True cuando pagan_20_mas estuvo en UMBRAL_DANO o mas
+    # [DONE] 2: retirar es True cuando pagan_20_mas estuvo en UMBRAL_DANO o mas
     # durante SEMANAS_SEGUIDAS semanas seguidas, contando la actual: el
     # minimo de esas semanas (.rolling(SEMANAS_SEGUIDAS).min()) es mayor o
     # igual al umbral solo si todas lo son.
-    resumen["retirar"] = resumen["pagan_20_mas"] >= UMBRAL_DANO
+    resumen["retirar"] = (
+            resumen["pagan_20_mas"]
+            .rolling(SEMANAS_SEGUIDAS)
+            .min()
+            >= UMBRAL_DANO
+    )
+
     return resumen
 
 
@@ -77,6 +83,11 @@ def zonas_a_revisar(viajes):
     print(f"Antes del {INICIO_CAMBIO}, pagan mas de 20% sobre lo estimado: {total:.3f} del total")
     # TODO 3: deja solo las zonas con al menos MINIMO_GRUPO viajes y con
     # pagan_20_mas mayor que VECES_GRUPO * total.
+    por_zona = por_zona[
+        (por_zona["viajes"] >= MINIMO_GRUPO)
+        &
+        (por_zona["pagan_20_mas"] > VECES_GRUPO * total)
+        ]
     return por_zona
 
 
@@ -86,7 +97,15 @@ def con_decision(resumen):
     resumen = resumen.copy()
     # TODO 4: retirar pesa mas que ajustar; si no hay ninguna de las dos,
     # mantener. Dos np.where, uno dentro del otro.
-    resumen["decision"] = "mantener"
+    resumen["decision"] = np.where(
+        resumen["retirar"],
+        "retirar",
+        np.where(
+            resumen["ajustar"],
+            "ajustar",
+            "mantener"
+        )
+    )
     return resumen
 
 
