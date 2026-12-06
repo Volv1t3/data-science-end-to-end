@@ -18,14 +18,14 @@ INICIO_PRODUCCION = "2017-05-01"
 con = duckdb.connect(RUTA_DB)
 con.execute(f"CREATE OR REPLACE TABLE reservas AS SELECT * FROM read_parquet('{RUTA_DATOS}')")
 
-# TODO 1: el periodo de cada reserva, segun su fecha de llegada: entrenamiento
+# [DONE]] 1: el periodo de cada reserva, segun su fecha de llegada: entrenamiento
 # antes de INICIO_VALIDACION, validacion hasta antes de INICIO_PRODUCCION, y
 # produccion desde ahi.
 PERIODO = f"""
     CASE
         WHEN arrival_date >= DATE '{INICIO_PRODUCCION}' THEN 'produccion'
-        WHEN id_reserva % 5 = 0 THEN 'validacion'
-        ELSE 'entrenamiento'
+        WHEN arrival_date < DATE '{INICIO_VALIDACION}' THEN 'entrenamiento'
+        WHEN arrival_date >= DATE '{INICIO_VALIDACION}' and arrival_date < DATE '{INICIO_PRODUCCION}' THEN 'validacion'
     END
 """
 
@@ -44,10 +44,26 @@ SELECT
 FROM reservas
 """)
 
-# TODO 2: por periodo, la cantidad de reservas, la tasa de cancelacion
+# [DONE] 2: por periodo, la cantidad de reservas, la tasa de cancelacion
 # (redondeada a 3 decimales) y la primera y la ultima fecha de llegada,
 # ordenado por la primera fecha.
-resumen = con.execute("SELECT count(*) AS reservas FROM reservas_modelo").df()
+resumen = con.execute("""
+    SELECT periodo, id_reserva, is_canceled, arrival_date
+    FROM reservas_modelo
+""").df()
+
+resumen = (
+    resumen
+        .groupby(by=['periodo'], as_index=False)
+        .agg(
+            cantidad_reservas=('id_reserva', 'size'),
+            tasa_cancelacion=('is_canceled', 'mean'),
+            primera_fecha_llegada=('arrival_date', 'min'),
+            ultima_fecha_llegada=('arrival_date', 'max'),
+        )
+        .round({'tasa_cancelacion': 3})
+        .sort_values('primera_fecha_llegada', ascending=True)
+)
 
 print(f"{RUTA_DB}: {con.execute('SELECT count(*) FROM reservas').fetchone()[0]} reservas")
 print(resumen.to_string(index=False))
