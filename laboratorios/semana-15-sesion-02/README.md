@@ -553,4 +553,14 @@ test_puntuar_semana.py::test_sobrevender_sigue_al_umbral PASSED                 
 
 **Si terminas antes:** agrega `assigned_room_type` a `CATEGORICAS`, vuelve a correr `entrenar.py` y compara el costo. ¿Cuándo se conoce el tipo de habitación asignada? ¿La usarías para puntuar la semana?
 
-_(tu respuesta)_
+```
+/IdeaProjects/data-science-end-to-end/.venv/bin/python /IdeaProjects/data-science-end-to-end/laboratorios/semana-15-sesion-02/starter/entrenar.py 
+Entrenamiento: 78589 reservas. Validacion: 18442 reservas.
+ linea-base: umbral 0.55, costo 441200 euros, recall 0.5059, precision 0.8628
+     bosque: umbral 0.45, costo 419200 euros, recall 0.6116, precision 0.8394
+ sin modelo: 673600 euros (no se sobrevende ninguna habitacion)
+
+Process finished with exit code 0
+```
+
+Cuando se conoce la semana el recal del modelo de bosque se incrementa al igual que la linea base, el incremento es relativamente leve, de 3 puntos porcentuales para el recall y una disminucion minuscula en el precision del bosque actual. No obstante, sus resultados economicos para la empresa son mejores. El costo del modelo es de 419200 euros comparados con 421900 para el modelo de bosque previo sin incluir esta columna. Si bien se necesitaria hacer una validacion sustantiva del beneficio economico a largo plazo del modelo igual que a los anteriores, la evidencia inicial demuestra que desde el punto de vista de costo y metricas ML, incluir esta columna mejora el resultado para el negocio.
