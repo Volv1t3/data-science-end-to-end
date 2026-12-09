@@ -37,8 +37,16 @@ def proporciones(valores, cortes):
 def psi(referencia, actual):
     """El PSI entre dos listas de proporciones, con MINIMO en las casillas
     vacias."""
-    # TODO 11: la misma funcion de la Semana 14, Sesion 1.
-    return 0.0
+    # [DONE] 11: la misma funcion de la Semana 14, Sesion 1.
+
+    #! PSI de los valores
+    referencia = np.clip(referencia, MINIMO, None)
+    actual = np.clip(actual, MINIMO, None)
+
+    return np.sum(
+        (actual - referencia)
+        * np.log(actual / referencia)
+    )
 
 
 def resumen_mensual(puntuadas, umbral, cortes, referencia):
@@ -68,7 +76,16 @@ def con_decision(resumen, recall_validacion):
     resumen = resumen.copy()
     # Dos condiciones booleanas y dos np.where anidados, en orden de
     # prioridad, como en la Semana 15, Sesion 1.
-    resumen["decision"] = "mantener"
+    resumen["decision"] = np.where(
+        resumen['costo_modelo'] >= resumen['costo_sin_modelo'],
+        'retirar',
+            np.where(
+                (resumen['psi_lead_time'] > UMBRAL_PSI) |
+                (resumen['recall'] < CAIDA_RECALL * recall_validacion),
+                'ajustar',
+                'mantener'
+            )
+    )
     return resumen
 
 
@@ -80,11 +97,31 @@ def reubicados_por_grupo(puntuadas):
     (redondeadas a 3 decimales) y revisar: True si los dos grupos tienen al
     menos MINIMO_GRUPO reservas y la tasa de Portugal es mas de VECES_GRUPO
     veces la del resto."""
-    llegaron = puntuadas[puntuadas[OBJETIVO] == 0]
+    llegaron: pd.DataFrame = puntuadas[puntuadas[OBJETIVO] == 0]
     # Agrupa por mes y grupo, con unstack() deja un grupo por columna, y
     # nombra las columnas como dice el docstring (tabla.columns se puede
     # reemplazar por una lista). Despues, la columna revisar.
-    tabla = pd.DataFrame({"mes": sorted(llegaron["mes"].unique())})
+    tabla = (
+        llegaron
+        .groupby(by=['mes', 'grupo'])
+        .agg(
+            reservas=('sobrevender', 'size'),
+            tasa=('sobrevender', 'mean')
+        )
+    )
+
+    tabla = tabla.unstack(level='grupo')
+    tabla.columns = [
+        f"{metrica}_{grupo}"
+        for metrica, grupo in tabla.columns
+    ]
+
+    tabla['revisar'] = (
+            (tabla['reservas_Portugal'] >= MINIMO_GRUPO) &
+            (tabla['reservas_resto'] >= MINIMO_GRUPO) &
+            (tabla['tasa_Portugal'] > VECES_GRUPO * tabla['tasa_resto'])
+    )
+
     return tabla
 
 

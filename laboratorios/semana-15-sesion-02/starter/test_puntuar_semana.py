@@ -5,7 +5,7 @@
 No leen hotel.duckdb ni el registro de MLflow: cada prueba arma sus propias
 reservas y un modelo pequeno, y corren igual en cualquier maquina.
 """
-
+import numpy as np
 import pandas as pd
 from sklearn.dummy import DummyClassifier
 from sklearn.pipeline import Pipeline
@@ -67,7 +67,17 @@ def test_una_fila_por_reserva_en_orden():
 
 
 def test_sobrevender_sigue_al_umbral():
-    # TODO 10: el modelo de prueba da 0.333 a todas. Comprueba que con
+    # [DONE] 10: el modelo de prueba da 0.333 a todas. Comprueba que con
     # umbral 0.3 se sobrevenden las tres reservas, y con umbral 0.4 ninguna.
     bajo = puntuar(modelo_de_prueba(), reservas_de_prueba(), 0.3, "3")
+
+    assert len(bajo) == 3
+    assert np.isclose(bajo['probabilidad'], 0.333).all()
+    assert bajo['sobrevender'].all()
+
     alto = puntuar(modelo_de_prueba(), reservas_de_prueba(), 0.4, "3")
+
+    assert len(alto) == 3
+    assert np.isclose(alto['probabilidad'], 0.333).all()
+    assert not alto['sobrevender'].any()
+
